@@ -13,6 +13,10 @@ df["yas_k"] = pd.cut(
     include_lowest=True
 )
 
+df["Family_size"] = df["SibSp"] + 1 + df['Parch']
+
+netice = df.groupby("Family_size")["Survived"].agg(["mean", "count"])
+
 yaslara_gore = (
     df.groupby("Survived")["yas_k"]
     .value_counts(normalize=True)
@@ -35,3 +39,4 @@ print(yaslara_gore)
 print(csag)
 print(sagq)
 print(ccsag)
+print(netice['mean'].mul(100).round(2))
