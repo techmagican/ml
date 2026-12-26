@@ -2,18 +2,36 @@ import pandas as pd
 
 df = pd.read_csv("./Titanic-Dataset.csv")
 
+AgeGroup = [0, 12, 18, 40, 60, 140]
+kateqoria = ["usaq", "yeniyetme", "genc", "orta yasli", "qoca"]
 
-#her cinsiyyetin nece faizinin sag qaldigi
+df["yas_k"] = pd.cut(
+    df["Age"],
+    bins=AgeGroup,
+    labels=kateqoria,
+    right=True,
+    include_lowest=True
+)
 
-sagq = (df.groupby("Sex")['Survived'].value_counts(normalize=True)*100).round(2)
+yaslara_gore = (
+    df.groupby("Survived")["yas_k"]
+    .value_counts(normalize=True)
+    .mul(100)
+    .round(2)
+)
+
+# her cinsiyyetin nece faizinin sag qaldigi
+sagq = (df.groupby("Sex")["Survived"].value_counts(normalize=True) * 100).round(2)
 
 # her clasin oz daxilinde sag qalmasi
+csag = (df.groupby("Pclass")["Survived"].value_counts(normalize=True) * 100).round(2)
 
-csag = (df.groupby("Pclass")["Survived"].value_counts(normalize=True)*100).round(2)
+ccsag = (
+    df.groupby(["Pclass", "Sex"])["Survived"]
+    .value_counts(normalize=True) * 100
+).unstack().round(2)
 
-
-ccsag = (df.groupby(["Pclass" , "Sex"])["Survived"].value_counts(normalize=True)*100).unstack().round(2)
-
+print(yaslara_gore)
 print(csag)
 print(sagq)
 print(ccsag)
